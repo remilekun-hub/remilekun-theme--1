@@ -1,108 +1,597 @@
-<div class="header-wrapper">
+<script src="{{ 'header.js' | asset_url }}" defer></script>
+
+<div
+  class="header-wrapper"
+  data-header-wrapper
+  data-sticky="{{ section.settings.sticky_header }}"
+>
   <header class="shopify-section">
     <div class="header">
+      <button
+        type="button"
+        class="header__menu-button"
+        data-menu-open
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="MenuDrawer-{{ section.id }}"
+      >
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M3 6h18M3 12h18M3 18h12" />
+        </svg>
+      </button>
+
       <h2 class="header__title">
-        {{ shop.name | link_to: routes.root_url }}
+        <a href="{{ routes.root_url }}" class="header__logo-link">
+          {%- if section.settings.logo != blank -%}
+            {{
+              section.settings.logo
+              | image_url: width: 400
+              | image_tag:
+                class: 'header__logo',
+                widths: '100, 150, 200, 300, 400',
+                sizes: '(max-width: 749px) 120px, 180px',
+                alt: shop.name
+            }}
+          {%- else -%}
+            {{ shop.name }}
+          {%- endif -%}
+        </a>
       </h2>
 
-      <div class="header__menu">
-        {% for link in section.settings.menu.links %}
-          {{ link.title | link_to: link.url }}
-        {% endfor %}
-      </div>
+      <nav class="header__menu" aria-label="Main menu">
+        <ul class="header__menu-list">
+          {%- for link in section.settings.menu.links -%}
+            <li
+              class="header__menu-item{% if link.links.size > 0 %} header__menu-item--has-dropdown{% endif %}"
+              {% if link.links.size > 0 %}
+                data-dropdown
+              {% endif %}
+            >
+              <a
+                href="{{ link.url }}"
+                class="header__menu-link{% if link.active or link.child_active %} is-active{% endif %}"
+                {% if link.links.size > 0 %}
+                  data-dropdown-toggle
+                  aria-haspopup="true"
+                  aria-expanded="false"
+                {% endif %}
+                {% if link.current %}
+                  aria-current="page"
+                {% endif %}
+              >
+                {{ link.title }}
+                {%- if link.links.size > 0 -%}
+                  <svg class="header__chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                {%- endif -%}
+              </a>
+
+              {%- if link.links.size > 0 -%}
+                <ul class="header__dropdown">
+                  {%- for child_link in link.links -%}
+                    <li>
+                      <a
+                        href="{{ child_link.url }}"
+                        class="header__dropdown-link{% if child_link.active %} is-active{% endif %}"
+                        {% if child_link.current %}
+                          aria-current="page"
+                        {% endif %}
+                      >
+                        {{ child_link.title }}
+                      </a>
+                      {%- if child_link.links.size > 0 -%}
+                        <ul class="header__dropdown header__dropdown--nested">
+                          {%- for grandchild_link in child_link.links -%}
+                            <li>
+                              <a href="{{ grandchild_link.url }}" class="header__dropdown-link">
+                                {{ grandchild_link.title }}
+                              </a>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              {%- endif -%}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </nav>
 
       <div class="header__icons">
-        {% if shop.customer_accounts_enabled %}
+        {%- if section.settings.show_search -%}
+          <a href="{{ routes.search_url }}" class="header__icon-link" aria-label="Search">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" />
+              <path d="M20 20l-3.8-3.8" />
+            </svg>
+          </a>
+        {%- endif -%}
+
+        {%- if shop.customer_accounts_enabled -%}
           <shopify-account menu="{{ section.settings.customer_account_menu }}" class="header__account-menu">
             {{ 'icon-account.svg' | inline_asset_content }}
           </shopify-account>
-        {% endif %}
+        {%- endif -%}
 
-        <a href="{{ routes.cart_url }}">
-          {% if cart.item_count > 0 %}
-            <sup data-cart-count>{{ cart.item_count }}</sup>
-          {% endif %}
+        {%- if section.settings.show_wishlist -%}
+          <a href="/pages/wishlist" class="header__icon-link" aria-label="Wishlist">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1.1L12 21l7.8-7.5 1.1-1.1a5.5 5.5 0 0 0-.1-7.8Z" />
+            </svg>
+            <sup class="header__badge" data-wishlist-count-badge hidden>0</sup>
+          </a>
+        {%- endif -%}
 
+        <a href="{{ routes.cart_url }}" class="header__icon-link" aria-label="Cart">
           {{ 'icon-cart.svg' | inline_asset_content }}
+          <sup
+            class="header__badge"
+            data-cart-count
+            {% if cart.item_count == 0 %}
+              hidden
+            {% endif %}
+          >
+            {{- cart.item_count -}}
+          </sup>
         </a>
       </div>
     </div>
   </header>
+
+  <div class="menu-drawer__overlay" data-menu-overlay></div>
+
+  <div
+    id="MenuDrawer-{{ section.id }}"
+    class="menu-drawer"
+    data-menu-drawer
+    role="dialog"
+    aria-modal="true"
+    aria-label="Menu"
+    aria-hidden="true"
+  >
+    <div class="menu-drawer__header">
+      <span class="menu-drawer__title">{{ shop.name }}</span>
+      <button type="button" class="menu-drawer__close" data-menu-close aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" />
+        </svg>
+      </button>
+    </div>
+
+    <nav aria-label="Mobile menu">
+      <ul class="menu-drawer__list">
+        {%- for link in section.settings.menu.links -%}
+          <li>
+            {%- if link.links.size > 0 -%}
+              <details class="menu-drawer__details">
+                <summary class="menu-drawer__link">
+                  {{ link.title }}
+                  <svg class="header__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </summary>
+                <ul class="menu-drawer__sublist">
+                  <li>
+                    <a href="{{ link.url }}" class="menu-drawer__sublink">Shop all {{ link.title }}</a>
+                  </li>
+                  {%- for child_link in link.links -%}
+                    <li>
+                      <a href="{{ child_link.url }}" class="menu-drawer__sublink">{{ child_link.title }}</a>
+                      {%- if child_link.links.size > 0 -%}
+                        <ul class="menu-drawer__sublist menu-drawer__sublist--nested">
+                          {%- for grandchild_link in child_link.links -%}
+                            <li>
+                              <a href="{{ grandchild_link.url }}" class="menu-drawer__sublink">
+                                {{ grandchild_link.title }}
+                              </a>
+                            </li>
+                          {%- endfor -%}
+                        </ul>
+                      {%- endif -%}
+                    </li>
+                  {%- endfor -%}
+                </ul>
+              </details>
+            {%- else -%}
+              <a href="{{ link.url }}" class="menu-drawer__link">{{ link.title }}</a>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </nav>
+
+    <div class="menu-drawer__footer">
+      <a href="{{ routes.search_url }}" class="menu-drawer__sublink">Search</a>
+      {%- if section.settings.show_wishlist -%}
+        <a href="/pages/wishlist" class="menu-drawer__sublink">Wishlist</a>
+      {%- endif -%}
+      <a href="{{ routes.cart_url }}" class="menu-drawer__sublink">Cart</a>
+    </div>
+  </div>
 </div>
+
 {% stylesheet %}
+  /* Sticky: the section wrapper sticks, the announcement bar scrolls away. */
+  .shopify-section:has(> .header-wrapper[data-sticky='true']) {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+  }
+
   .header-wrapper {
     grid-column: 1 / -1;
+    background-color: var(--color-whitesmoke-100);
+    transition: transform 0.3s ease;
   }
+
+  .header-wrapper.is-hidden {
+    transform: translateY(-100%);
+  }
+
+  html.menu-open {
+    overflow: hidden;
+  }
+
   .header {
-    height: 5rem;
+    min-height: 5rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 24px;
   }
-  header a {
+
+  .header a {
     position: relative;
     text-decoration: none;
     color: var(--color-darkslategray-200);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: color;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 1.2px;
     font-size: 12px;
-    transition: 0.5s color;
     line-height: 19px;
+    transition: color 0.3s ease;
   }
-  header a:hover {
+
+  .header a:hover,
+  .header a.is-active {
     color: var(--color-indianred-100);
   }
-  header a sup {
+
+  .header a:focus-visible,
+  .header button:focus-visible,
+  .menu-drawer a:focus-visible,
+  .menu-drawer button:focus-visible,
+  .menu-drawer summary:focus-visible {
+    outline: 2px solid var(--color-indianred-100);
+    outline-offset: 3px;
+  }
+
+  .header__title {
+    margin: 0;
+    flex-shrink: 0;
+  }
+
+  .header__title a {
+    display: flex;
+    align-items: center;
+    font-family: var(--font-secondary--family);
+    font-size: 24px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: none;
+  }
+
+  .header__logo {
+    width: auto;
+    max-width: 180px;
+    max-height: 52px;
+    object-fit: contain;
+  }
+
+  .header__menu-list {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .header__menu-item {
+    position: relative;
+    padding-block: 12px;
+  }
+
+  .header__menu-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+
+  .header__chevron {
+    transition: transform 0.25s ease;
+  }
+
+  .header__menu-item:hover .header__chevron,
+  .header__menu-item:focus-within .header__chevron,
+  .header__menu-item.is-open .header__chevron {
+    transform: rotate(180deg);
+  }
+
+  .header__dropdown {
     position: absolute;
+    top: 100%;
+    left: 50%;
+    z-index: 70;
+    min-width: 220px;
+    margin: 0;
+    padding: 12px 0;
+    list-style: none;
+    background: #ffffff;
+    border: 1px solid var(--color-linen);
+    border-radius: 10px;
+    box-shadow: 0 18px 40px rgba(34, 34, 34, 0.12);
+    opacity: 0;
+    visibility: hidden;
+    transform: translate(-50%, 8px);
+    transition:
+      opacity 0.25s ease,
+      transform 0.25s ease,
+      visibility 0.25s;
+  }
+
+  .header__menu-item:hover > .header__dropdown,
+  .header__menu-item:focus-within > .header__dropdown,
+  .header__menu-item.is-open > .header__dropdown {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(-50%, 0);
+  }
+
+  .header__dropdown li {
+    position: relative;
+  }
+
+  .header__dropdown--nested {
+    top: -12px;
     left: 100%;
-    overflow: hidden;
-    color: #fff;
-    max-width: var(--page-margin);
-    background-color: var(--color-indianred-100);
-    width: 18px;
+    transform: translate(8px, 0);
+  }
+
+  .header__dropdown li:hover > .header__dropdown--nested,
+  .header__dropdown li:focus-within > .header__dropdown--nested {
+    opacity: 1;
+    visibility: visible;
+    transform: translate(0, 0);
+  }
+
+  .header__dropdown-link {
+    display: block;
+    padding: 9px 22px;
+    white-space: nowrap;
+  }
+
+  .header__icons {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    flex-shrink: 0;
+  }
+
+  .header__icon-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .header__badge {
+    position: absolute;
+    top: -8px;
+    left: calc(100% - 6px);
+    min-width: 18px;
     height: 18px;
+    padding-inline: 4px;
     display: flex;
     justify-content: center;
     align-items: center;
     border-radius: 11px;
-    font-weight: 400;
+    background-color: var(--color-indianred-100);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0;
   }
 
-  header .header__menu {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-  }
-  header .header__icons {
-    display: flex;
-    gap: 1rem;
-    align-items: center;
-  }
-  header .header__title a {
-    font-size: 24px;
-  }
-
-  .header__account-menu {
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
+  .header__badge[hidden] {
     display: none;
   }
 
-  .header__account-menu svg {
-    width: 20px !important;
-    height: 22px !important;
-    color: var(--color-darkslategray-200);
-    transition: 0.3s color;
-    stroke-width: 1;
+  .header__account-menu {
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
+
+  .header__account-menu svg {
+    width: 20px;
+    height: 22px;
+    color: var(--color-darkslategray-200);
+    transition: color 0.3s ease;
+  }
+
   .header__account-menu svg:hover {
     color: var(--color-indianred-100);
+  }
+
+  .header__menu-button {
+    display: none;
+    padding: 6px;
+    border: 0;
+    background: transparent;
+    color: var(--color-darkslategray-200);
+    cursor: pointer;
+  }
+
+  /* Mobile drawer */
+  .menu-drawer__overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 80;
+    background: rgba(34, 34, 34, 0.45);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.3s ease,
+      visibility 0.3s;
+  }
+
+  .menu-drawer__overlay.is-visible {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .menu-drawer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 90;
+    width: min(340px, 88vw);
+    height: 100dvh;
+    overflow-y: auto;
+    background: var(--color-whitesmoke-100);
+    box-shadow: 18px 0 40px rgba(34, 34, 34, 0.16);
+    transform: translateX(-105%);
+    transition: transform 0.35s ease;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .menu-drawer.is-open {
+    transform: translateX(0);
+  }
+
+  .menu-drawer__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px;
+    border-bottom: 1px solid var(--color-linen);
+  }
+
+  .menu-drawer__title {
+    font-family: var(--font-secondary--family);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .menu-drawer__close {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--color-linen);
+    color: var(--color-darkslategray-200);
+    cursor: pointer;
+  }
+
+  .menu-drawer__list,
+  .menu-drawer__sublist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .menu-drawer__list {
+    padding: 10px 22px;
+  }
+
+  .menu-drawer__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--color-linen);
+    color: var(--color-darkslategray-200);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .menu-drawer__link::-webkit-details-marker {
+    display: none;
+  }
+
+  .menu-drawer__details[open] .header__chevron {
+    transform: rotate(180deg);
+  }
+
+  .menu-drawer__sublist {
+    padding: 4px 0 10px 14px;
+  }
+
+  .menu-drawer__sublink {
+    display: block;
+    padding: 8px 0;
+    color: var(--color-darkslategray-100);
+    font-size: 14px;
+    text-decoration: none;
+  }
+
+  .menu-drawer__sublink:hover {
+    color: var(--color-indianred-100);
+  }
+
+  .menu-drawer__footer {
+    margin-top: auto;
+    padding: 16px 22px 26px;
+    border-top: 1px solid var(--color-linen);
+    display: flex;
+    gap: 22px;
+  }
+
+  @media screen and (max-width: 990px) {
+    .header__menu {
+      display: none;
+    }
+
+    .header__menu-button {
+      display: inline-flex;
+    }
+
+    .header {
+      gap: 14px;
+    }
+
+    .header__title {
+      margin-right: auto;
+    }
+
+    .header__logo {
+      max-width: 130px;
+    }
+
+    .header__icons {
+      gap: 14px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .header-wrapper,
+    .header__dropdown,
+    .menu-drawer,
+    .menu-drawer__overlay,
+    .header__chevron {
+      transition: none;
+    }
   }
 {% endstylesheet %}
 
@@ -110,6 +599,12 @@
 {
   "name": "t:general.header",
   "settings": [
+    {
+      "type": "image_picker",
+      "id": "logo",
+      "label": "Logo image",
+      "info": "Leave blank to show the shop name."
+    },
     {
       "type": "link_list",
       "id": "menu",
@@ -121,6 +616,25 @@
       "id": "customer_account_menu",
       "label": "t:labels.customer_account_menu",
       "default": "customer-account-main-menu"
+    },
+    {
+      "type": "checkbox",
+      "id": "show_search",
+      "label": "Show search icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "show_wishlist",
+      "label": "Show wishlist icon",
+      "default": true
+    },
+    {
+      "type": "checkbox",
+      "id": "sticky_header",
+      "label": "Sticky header",
+      "info": "Hides when scrolling down, returns when scrolling up.",
+      "default": true
     }
   ]
 }

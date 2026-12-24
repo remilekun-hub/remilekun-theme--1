@@ -1,25 +1,40 @@
-{% comment %} {{ 'wishlist.css' | asset_url | stylesheet_tag }} {% endcomment %}
-{% comment %} <script src="{{ 'wishlist-page.js' | asset_url }}" defer></script> {% endcomment %}
+{{ 'wishlist.css' | asset_url | stylesheet_tag }}
+<script src="{{ 'wishlist-page.js' | asset_url }}" defer></script>
 
 <section class="wishlist-page" data-wishlist-page>
-  <div class="wishlist-page__content">
-    <div
-      class="wishlist-grid"
-      data-wishlist-grid
-    ></div>
+  <header class="wishlist-page__header">
+    <h1 class="wishlist-page__title">{{ section.settings.heading }}</h1>
+    <p class="wishlist-page__count" data-wishlist-count></p>
+  </header>
 
-    <div
-      class="wishlist-empty"
-      data-wishlist-empty
-      hidden
-    >
-      <h2>Your wishlist is empty ddd</h2>
-      <p>Save your favourite products and find them here later.</p>
-      <a href="{{ routes.all_products_collection_url }}"> Continue shopping </a>
-    </div>
+  <div class="wishlist-grid" data-wishlist-grid></div>
+
+  <div class="wishlist-empty" data-wishlist-empty hidden>
+    <h2>Your wishlist is empty</h2>
+    <p>Tap the heart on any product and it will be saved here for later.</p>
+    {% render 'button',
+      text: 'Continue shopping',
+      url: routes.all_products_collection_url,
+      class: 'button button--secondary'
+    %}
   </div>
 </section>
 
 {% schema %}
-{ "name": "wishlist", "settings": [] }
+{
+  "name": "Wishlist",
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "My wishlist"
+    }
+  ],
+  "presets": [
+    {
+      "name": "Wishlist"
+    }
+  ]
+}
 {% endschema %}

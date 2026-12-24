@@ -1,0 +1,197 @@
+{%- if section.blocks.size > 0 -%}
+  <section class="benefits">
+    <div class="benefits__inner">
+      {%- if section.settings.heading != blank -%}
+        <h2 class="benefits__heading">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+
+      <ul class="benefits__grid">
+        {%- for block in section.blocks -%}
+          <li class="benefits__item" {{ block.shopify_attributes }}>
+            <span class="benefits__icon">
+              {% render 'icon', name: block.settings.icon, size: 24 %}
+            </span>
+            {%- if block.settings.heading != blank -%}
+              <h3 class="benefits__item-heading">{{ block.settings.heading }}</h3>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <p class="benefits__item-text">{{ block.settings.text }}</p>
+            {%- endif -%}
+          </li>
+        {%- endfor -%}
+      </ul>
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .benefits {
+    background: var(--color-peachpuff-100);
+  }
+
+  .benefits__inner {
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+    padding: 64px var(--page-margin, 20px);
+  }
+
+  .benefits__heading {
+    margin: 0 0 40px;
+    font-family: var(--font-secondary--family);
+    font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+    font-weight: 500;
+    line-height: 1.18;
+    text-align: center;
+  }
+
+  .benefits__grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 36px 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .benefits__item {
+    text-align: center;
+  }
+
+  .benefits__icon {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 16px;
+    border-radius: 50%;
+    background: var(--color-black-2);
+    color: #ffffff;
+  }
+
+  .benefits__item-heading {
+    margin: 0 0 8px;
+    font-family: var(--font-secondary--family);
+    font-size: 21px;
+    font-weight: 600;
+  }
+
+  .benefits__item-text {
+    margin: 0;
+    color: var(--color-darkslategray-100);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  @media screen and (max-width: 990px) {
+    .benefits__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .benefits__inner {
+      padding-block: 48px;
+    }
+  }
+
+  @media screen and (max-width: 479px) {
+    .benefits__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Benefits",
+  "max_blocks": 6,
+  "settings": [
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Why shop with us"
+    }
+  ],
+  "blocks": [
+    {
+      "type": "benefit",
+      "name": "Benefit",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "sparkles", "label": "Sparkles" },
+            { "value": "shield", "label": "Shield / secure" },
+            { "value": "truck", "label": "Delivery truck" },
+            { "value": "returns", "label": "Returns" },
+            { "value": "card", "label": "Payment card" },
+            { "value": "package", "label": "Package" },
+            { "value": "headset", "label": "Support" }
+          ],
+          "default": "leaf"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Thoughtful formulas"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Ingredients chosen for results you can see, explained in plain language."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "Benefits",
+      "category": "Homepage",
+      "blocks": [
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "leaf",
+            "heading": "Thoughtful formulas",
+            "text": "Ingredients chosen for results you can see, explained in plain language."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "heart",
+            "heading": "Made for real skin",
+            "text": "Shades and routines tested across a wide range of skin tones and types."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "returns",
+            "heading": "Easy returns",
+            "text": "Not right for you? Return within 30 days for a refund or exchange."
+          }
+        },
+        {
+          "type": "benefit",
+          "settings": {
+            "icon": "headset",
+            "heading": "Real support",
+            "text": "Questions about your routine? Message us and a human will reply."
+          }
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

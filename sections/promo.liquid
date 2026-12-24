@@ -38,7 +38,7 @@
           "
         >
           {%- if block.settings.image != blank -%}
-            {{ block.settings.image | image_url: width: 1200 | image_tag: loading: 'eager', class: 'promo-card__img' }}
+            {{ block.settings.image | image_url: width: 1200 | image_tag: loading: 'lazy', class: 'promo-card__img' }}
           {%- endif -%}
 
           <div class="promo-card__content">
@@ -182,8 +182,12 @@
   ],
   "presets": [
     {
-      "name": "Promo",
-      "category": "Demo"
+      "name": "Promo banners",
+      "category": "Homepage",
+      "blocks": [
+        { "type": "card" },
+        { "type": "card" }
+      ]
     }
   ]
 }
@@ -200,6 +204,7 @@
     padding-bottom: var(--p-pad-bottom);
   }
   .promo-card {
+    background: linear-gradient(135deg, var(--color-linen), var(--color-peachpuff-100));
     position: relative;
     display: flex;
     align-items: var(--v-align);

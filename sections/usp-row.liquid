@@ -1,0 +1,163 @@
+{%- if section.blocks.size > 0 -%}
+  <section class="usp-row" aria-label="Store benefits">
+    <div class="usp-row__inner">
+      {%- for block in section.blocks -%}
+        <div class="usp-row__item" {{ block.shopify_attributes }}>
+          <span class="usp-row__icon">
+            {% render 'icon', name: block.settings.icon, size: 26 %}
+          </span>
+          <div class="usp-row__text">
+            {%- if block.settings.heading != blank -%}
+              <h2 class="usp-row__heading">{{ block.settings.heading }}</h2>
+            {%- endif -%}
+            {%- if block.settings.text != blank -%}
+              <p class="usp-row__subtext">{{ block.settings.text }}</p>
+            {%- endif -%}
+          </div>
+        </div>
+      {%- endfor -%}
+    </div>
+  </section>
+{%- endif -%}
+
+{% stylesheet %}
+  .usp-row {
+    background: var(--color-whitesmoke-100);
+    border-bottom: 1px solid var(--color-linen);
+  }
+
+  .usp-row__inner {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px;
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+    padding: 34px var(--page-margin, 20px);
+  }
+
+  .usp-row__item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+  }
+
+  .usp-row__icon {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    width: 54px;
+    height: 54px;
+    border-radius: 50%;
+    background: var(--color-linen);
+    color: var(--color-saddlebrown);
+  }
+
+  .usp-row__heading {
+    margin: 0 0 3px;
+    font-family: var(--font-secondary--family);
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+  }
+
+  .usp-row__subtext {
+    margin: 0;
+    color: var(--color-gray-100);
+    font-size: 13px;
+    line-height: 1.55;
+  }
+
+  @media screen and (max-width: 849px) {
+    .usp-row__inner {
+      grid-template-columns: 1fr;
+      gap: 22px;
+      padding-block: 28px;
+    }
+
+    .usp-row__item {
+      justify-content: flex-start;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "USP row",
+  "max_blocks": 4,
+  "settings": [],
+  "blocks": [
+    {
+      "type": "usp",
+      "name": "Benefit",
+      "settings": [
+        {
+          "type": "select",
+          "id": "icon",
+          "label": "Icon",
+          "options": [
+            { "value": "truck", "label": "Delivery truck" },
+            { "value": "returns", "label": "Returns" },
+            { "value": "shield", "label": "Shield / secure" },
+            { "value": "leaf", "label": "Leaf" },
+            { "value": "heart", "label": "Heart" },
+            { "value": "sparkles", "label": "Sparkles" },
+            { "value": "card", "label": "Payment card" },
+            { "value": "package", "label": "Package" },
+            { "value": "headset", "label": "Support" }
+          ],
+          "default": "truck"
+        },
+        {
+          "type": "text",
+          "id": "heading",
+          "label": "Heading",
+          "default": "Fast, tracked shipping"
+        },
+        {
+          "type": "textarea",
+          "id": "text",
+          "label": "Text",
+          "default": "Free on orders over $50, dispatched within 48 hours."
+        }
+      ]
+    }
+  ],
+  "presets": [
+    {
+      "name": "USP row",
+      "category": "Homepage",
+      "blocks": [
+        {
+          "type": "usp",
+          "settings": {
+            "icon": "truck",
+            "heading": "Fast, tracked shipping",
+            "text": "Free on orders over $50, dispatched within 48 hours."
+          }
+        },
+        {
+          "type": "usp",
+          "settings": {
+            "icon": "returns",
+            "heading": "Easy 30-day returns",
+            "text": "Changed your mind? Send it back, no questions asked."
+          }
+        },
+        {
+          "type": "usp",
+          "settings": {
+            "icon": "shield",
+            "heading": "Secure checkout",
+            "text": "Encrypted payments with all major cards accepted."
+          }
+        }
+      ]
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

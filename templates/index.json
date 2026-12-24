@@ -13,23 +13,223 @@
       "type": "hero",
       "settings": {
         "background_image": "shopify://shop_images/imgi_70_banner-6.jpg",
+        "background_position": "right",
+        "overlay_opacity": 15,
         "eyebrow": "Welcome to our store",
         "heading": "Radiant Confidence With Our Exclusive Beauty Collection",
-        "description": "ndulge in the luxury of self-care with our curated selection of premium beauty and cosmetic products"
+        "description": "Indulge in the luxury of self-care with our curated selection of premium beauty and cosmetic products.",
+        "button_label": "SHOP NOW"
+      }
+    },
+    "usp-row": {
+      "type": "usp-row",
+      "blocks": {
+        "usp-1": {
+          "type": "usp",
+          "settings": {
+            "icon": "truck",
+            "heading": "Fast, tracked shipping",
+            "text": "Free on orders over $50, dispatched within 48 hours."
+          }
+        },
+        "usp-2": {
+          "type": "usp",
+          "settings": {
+            "icon": "returns",
+            "heading": "Easy 30-day returns",
+            "text": "Changed your mind? Send it back, no questions asked."
+          }
+        },
+        "usp-3": {
+          "type": "usp",
+          "settings": {
+            "icon": "shield",
+            "heading": "Secure checkout",
+            "text": "Encrypted payments with all major cards accepted."
+          }
+        }
+      },
+      "block_order": ["usp-1", "usp-2", "usp-3"],
+      "settings": {}
+    },
+    "featured-products": {
+      "type": "featured-products",
+      "settings": {
+        "eyebrow": "Loved by our customers",
+        "heading": "Featured products",
+        "products_to_show": 8,
+        "view_all_label": "View all products"
       }
     },
     "promo": {
       "type": "promo",
+      "blocks": {
+        "promo-1": {
+          "type": "card",
+          "settings": {
+            "eyebrow": "Skincare essentials",
+            "heading": "Gentle routines\nfor every day",
+            "text": "Cleansers, serums and moisturisers that work together — morning and night.",
+            "link_label": "Shop skincare",
+            "link_url": "/collections/all",
+            "text_align": "left",
+            "vertical_align": "middle",
+            "horizontal_align": "left"
+          }
+        },
+        "promo-2": {
+          "type": "card",
+          "settings": {
+            "eyebrow": "Makeup favourites",
+            "heading": "Colour that still\nlooks like you",
+            "text": "Buildable coverage and shades made to match real undertones.",
+            "link_label": "Shop makeup",
+            "link_url": "/collections/all",
+            "text_align": "right",
+            "vertical_align": "middle",
+            "horizontal_align": "right"
+          }
+        }
+      },
+      "block_order": ["promo-1", "promo-2"],
       "settings": {
         "padding_top": 28,
         "padding_bottom": 28,
         "gap": 30,
-        "radius": 4
+        "radius": 10
+      }
+    },
+    "brand-strip": {
+      "type": "brand-strip",
+      "blocks": {
+        "brand-1": { "type": "brand", "settings": { "name": "Atelier" } },
+        "brand-2": { "type": "brand", "settings": { "name": "Maison" } },
+        "brand-3": { "type": "brand", "settings": { "name": "Glow Lab" } },
+        "brand-4": { "type": "brand", "settings": { "name": "Pure Skin" } },
+        "brand-5": { "type": "brand", "settings": { "name": "Velvet" } },
+        "brand-6": { "type": "brand", "settings": { "name": "Botanica" } }
+      },
+      "block_order": ["brand-1", "brand-2", "brand-3", "brand-4", "brand-5", "brand-6"],
+      "settings": {}
+    },
+    "testimonials": {
+      "type": "testimonials",
+      "blocks": {
+        "testimonial-1": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "quote": "My skin has never felt this calm. The routine is simple, the products feel luxurious, and I saw a difference within two weeks.",
+            "name": "Amara O.",
+            "role": "Verified customer, Lagos"
+          }
+        },
+        "testimonial-2": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 5,
+            "quote": "Finally, shades that actually match my undertone. The finish looks like skin, not makeup.",
+            "name": "Funmi A.",
+            "role": "Makeup artist, Abuja"
+          }
+        },
+        "testimonial-3": {
+          "type": "testimonial",
+          "settings": {
+            "rating": 4,
+            "quote": "Delivery was quick and the packaging felt like a gift to myself. The serum is now a permanent step in my routine.",
+            "name": "Chiamaka E.",
+            "role": "Verified customer, Port Harcourt"
+          }
+        }
+      },
+      "block_order": ["testimonial-1", "testimonial-2", "testimonial-3"],
+      "settings": {
+        "eyebrow": "Customer love",
+        "heading": "What our customers say"
+      }
+    },
+    "image-with-text": {
+      "type": "image-with-text",
+      "settings": {
+        "card_position": "left",
+        "eyebrow": "Our philosophy",
+        "heading": "Beauty that starts with healthy skin",
+        "button_label": "Discover more",
+        "button_url": "/collections/all"
+      }
+    },
+    "signature-collection": {
+      "type": "signature-collection",
+      "settings": {
+        "eyebrow": "The edit",
+        "heading": "Our signature collection",
+        "view_all_label": "View all",
+        "tile_eyebrow": "New season",
+        "tile_heading": "The glow edit",
+        "tile_link_label": "Shop the edit"
+      }
+    },
+    "benefits": {
+      "type": "benefits",
+      "blocks": {
+        "benefit-1": {
+          "type": "benefit",
+          "settings": {
+            "icon": "leaf",
+            "heading": "Thoughtful formulas",
+            "text": "Ingredients chosen for results you can see, explained in plain language."
+          }
+        },
+        "benefit-2": {
+          "type": "benefit",
+          "settings": {
+            "icon": "heart",
+            "heading": "Made for real skin",
+            "text": "Shades and routines tested across a wide range of skin tones and types."
+          }
+        },
+        "benefit-3": {
+          "type": "benefit",
+          "settings": {
+            "icon": "returns",
+            "heading": "Easy returns",
+            "text": "Not right for you? Return within 30 days for a refund or exchange."
+          }
+        },
+        "benefit-4": {
+          "type": "benefit",
+          "settings": {
+            "icon": "headset",
+            "heading": "Real support",
+            "text": "Questions about your routine? Message us and a human will reply."
+          }
+        }
+      },
+      "block_order": ["benefit-1", "benefit-2", "benefit-3", "benefit-4"],
+      "settings": {
+        "heading": "Why shop with us"
+      }
+    },
+    "blog-posts": {
+      "type": "blog-posts",
+      "settings": {
+        "eyebrow": "From the journal",
+        "heading": "Beauty notes & routines",
+        "posts_to_show": 3
       }
     }
   },
   "order": [
     "main",
-    "promo"
+    "usp-row",
+    "featured-products",
+    "promo",
+    "brand-strip",
+    "testimonials",
+    "image-with-text",
+    "signature-collection",
+    "benefits",
+    "blog-posts"
   ]
 }

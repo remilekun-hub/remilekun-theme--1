@@ -80,3 +80,14 @@ function updateWishlistButtons() {
 document.addEventListener("DOMContentLoaded", updateWishlistButtons);
 
 document.addEventListener("wishlist:change", updateWishlistButtons);
+function updateWishlistCount() {
+  const count = wishlist.getItems().length;
+
+  document.querySelectorAll("[data-wishlist-count-badge]").forEach((badge) => {
+    badge.textContent = count;
+    badge.hidden = count === 0;
+  });
+}
+
+document.addEventListener("DOMContentLoaded", updateWishlistCount);
+document.addEventListener("wishlist:change", updateWishlistCount);

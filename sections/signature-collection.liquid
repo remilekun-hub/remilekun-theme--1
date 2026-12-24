@@ -1,0 +1,323 @@
+{{ 'product-card.css' | asset_url | stylesheet_tag }}
+
+{%- liquid
+  assign signature_collection = section.settings.collection
+  if signature_collection == blank
+    assign signature_collection = collections.all
+  endif
+  assign tile_url = section.settings.tile_link | default: signature_collection.url
+-%}
+
+<section class="signature-collection">
+  <div class="signature-collection__inner">
+    <div class="signature-collection__header">
+      <div>
+        {%- if section.settings.eyebrow != blank -%}
+          <p class="signature-collection__eyebrow">{{ section.settings.eyebrow }}</p>
+        {%- endif -%}
+        {%- if section.settings.heading != blank -%}
+          <h2 class="signature-collection__heading">{{ section.settings.heading }}</h2>
+        {%- endif -%}
+      </div>
+      {%- if section.settings.view_all_label != blank and signature_collection.url != blank -%}
+        <a class="signature-collection__view-all" href="{{ signature_collection.url }}">
+          {{ section.settings.view_all_label }}
+          <span aria-hidden="true">&rarr;</span>
+        </a>
+      {%- endif -%}
+    </div>
+
+    {%- if signature_collection != blank and signature_collection.products.size > 0 -%}
+      <div class="signature-collection__layout">
+        <a
+          class="signature-collection__tile"
+          href="{{ tile_url }}"
+          aria-label="{{ section.settings.tile_heading | escape }}"
+        >
+          {%- if section.settings.tile_image != blank -%}
+            {{
+              section.settings.tile_image
+              | image_url: width: 1000
+              | image_tag:
+                class: 'signature-collection__tile-image',
+                widths: '500, 750, 1000',
+                sizes: '(max-width: 849px) 100vw, 33vw',
+                loading: 'lazy',
+                alt: section.settings.tile_image.alt
+            }}
+          {%- endif -%}
+          <span class="signature-collection__tile-content">
+            {%- if section.settings.tile_eyebrow != blank -%}
+              <span class="signature-collection__tile-eyebrow">{{ section.settings.tile_eyebrow }}</span>
+            {%- endif -%}
+            {%- if section.settings.tile_heading != blank -%}
+              <span class="signature-collection__tile-heading">{{ section.settings.tile_heading }}</span>
+            {%- endif -%}
+            {%- if section.settings.tile_link_label != blank -%}
+              <span class="signature-collection__tile-link">{{ section.settings.tile_link_label }}</span>
+            {%- endif -%}
+          </span>
+        </a>
+
+        <ul class="signature-collection__grid">
+          {%- for product in signature_collection.products limit: 4 -%}
+            <li>
+              {% render 'collection-product-card', product: product %}
+            </li>
+          {%- endfor -%}
+        </ul>
+      </div>
+    {%- else -%}
+      <p class="signature-collection__empty">
+        Add products to a collection, then pick that collection in this section's settings.
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .signature-collection__inner {
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+    padding: 72px var(--page-margin, 20px);
+  }
+
+  .signature-collection__header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 32px;
+    margin-bottom: 40px;
+  }
+
+  .signature-collection__eyebrow {
+    margin: 0 0 10px;
+    color: var(--color-indianred-100);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .signature-collection__heading {
+    margin: 0;
+    font-family: var(--font-secondary--family);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  .signature-collection__view-all {
+    padding-bottom: 6px;
+    color: var(--color-darkslategray-200);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .signature-collection__view-all:hover {
+    color: var(--color-indianred-100);
+  }
+
+  .signature-collection__layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 28px;
+    align-items: stretch;
+  }
+
+  .signature-collection__tile {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    min-height: 520px;
+    overflow: hidden;
+    border-radius: 10px;
+    background: linear-gradient(165deg, var(--color-lightgray), var(--color-peachpuff-100) 55%, var(--color-rosybrown));
+    color: #ffffff;
+    text-decoration: none;
+    isolation: isolate;
+  }
+
+  .signature-collection__tile-image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s ease;
+  }
+
+  .signature-collection__tile::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(to top, rgba(34, 34, 34, 0.55), rgba(34, 34, 34, 0) 55%);
+  }
+
+  .signature-collection__tile:hover .signature-collection__tile-image {
+    transform: scale(1.05);
+  }
+
+  .signature-collection__tile:focus-visible {
+    outline: 2px solid var(--color-indianred-100);
+    outline-offset: 4px;
+  }
+
+  .signature-collection__tile-content {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 32px;
+  }
+
+  .signature-collection__tile-eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 3.5px;
+    text-transform: uppercase;
+  }
+
+  .signature-collection__tile-heading {
+    font-family: var(--font-secondary--family);
+    font-size: clamp(1.8rem, 3vw, 2.4rem);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .signature-collection__tile-link {
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .signature-collection__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .signature-collection__empty {
+    padding: 48px 20px;
+    border: 1px dashed var(--color-lightgray);
+    border-radius: 12px;
+    color: var(--color-gray-100);
+    text-align: center;
+  }
+
+  @media screen and (max-width: 849px) {
+    .signature-collection__layout {
+      grid-template-columns: 1fr;
+    }
+
+    .signature-collection__tile {
+      min-height: 340px;
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .signature-collection__inner {
+      padding-block: 52px;
+    }
+
+    .signature-collection__grid {
+      gap: 24px 12px;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .signature-collection__tile-image {
+      transition: none;
+    }
+
+    .signature-collection__tile:hover .signature-collection__tile-image {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Signature collection",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "The edit"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Our signature collection"
+    },
+    {
+      "type": "collection",
+      "id": "collection",
+      "label": "Collection",
+      "info": "Leave blank to show all products. The first four are shown."
+    },
+    {
+      "type": "text",
+      "id": "view_all_label",
+      "label": "View all label",
+      "default": "View all"
+    },
+    {
+      "type": "header",
+      "content": "Editorial tile"
+    },
+    {
+      "type": "image_picker",
+      "id": "tile_image",
+      "label": "Tile image"
+    },
+    {
+      "type": "text",
+      "id": "tile_eyebrow",
+      "label": "Tile eyebrow",
+      "default": "New season"
+    },
+    {
+      "type": "text",
+      "id": "tile_heading",
+      "label": "Tile heading",
+      "default": "The glow edit"
+    },
+    {
+      "type": "text",
+      "id": "tile_link_label",
+      "label": "Tile link label",
+      "default": "Shop the edit"
+    },
+    {
+      "type": "url",
+      "id": "tile_link",
+      "label": "Tile link",
+      "info": "Leave blank to link to the chosen collection."
+    }
+  ],
+  "presets": [
+    {
+      "name": "Signature collection",
+      "category": "Homepage"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

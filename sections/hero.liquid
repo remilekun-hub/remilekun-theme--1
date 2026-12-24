@@ -1,9 +1,17 @@
+{%- liquid
+  assign button_url = section.settings.button_url | default: routes.all_products_collection_url
+  assign overlay_opacity = section.settings.overlay_opacity | divided_by: 100.0
+-%}
+
 <div
   class="hero full-width"
-
-  {% if section.settings.background_image != blank %}
-    style="background-image: url('{{ section.settings.background_image | image_url: width:2000 }}')"
-  {% endif %}
+  style="
+    --hero-overlay: {{ overlay_opacity }};
+    --hero-position: {{ section.settings.background_position }};
+    {% if section.settings.background_image != blank %}
+      background-image: url('{{ section.settings.background_image | image_url: width: 2000 }}');
+    {% endif %}
+  "
 >
   <div class="shopify-section">
     <div class="hero__content">
@@ -23,66 +31,98 @@
         </div>
       {% endif %}
 
-      <div>
-        {% render 'button',
-          text: 'SHOP NOW',
-          url: routes.all_products_collection_url,
-          class: 'button button--secondary'
-        %}
-      </div>
+      {% if section.settings.button_label != blank %}
+        <div>
+          {% render 'button',
+            text: section.settings.button_label,
+            url: button_url,
+            class: 'button button--secondary'
+          %}
+        </div>
+      {% endif %}
     </div>
   </div>
 </div>
 
 {% stylesheet %}
   .hero {
-    min-height: 100vh;
+    position: relative;
+    min-height: min(100svh, 780px);
+    background-color: var(--color-linen);
+    background-image: linear-gradient(120deg, var(--color-linen), var(--color-peachpuff-100));
     background-size: cover;
-    background-position: right;
+    background-position: var(--hero-position, right);
     background-repeat: no-repeat;
     display: flex;
     align-items: center;
+    isolation: isolate;
   }
 
-  .hero__image {
+  /* Soft light overlay so the dark text stays readable over any photo. */
+  .hero::before {
+    content: '';
     position: absolute;
     inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+    z-index: -1;
+    background: rgba(250, 245, 242, var(--hero-overlay, 0.15));
   }
+
   .hero__content {
     display: flex;
     flex-direction: column;
     gap: 24px;
+    padding-block: 64px;
   }
+
   .hero__eyebrow {
     display: block;
     font-size: 0.875rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 4.8px;
-    font-family: var(--font-primary--family) !important;
+    font-family: var(--font-primary--family);
     line-height: 26px;
+    color: var(--color-indianred-100);
   }
+
   .hero__title-wrapper {
     max-width: 900px;
   }
+
   .hero__title {
-    line-height: 84px;
+    line-height: 1.12;
     font-weight: 400;
-    font-size: 70px;
-    font-family: var(--font-secondary--family) !important;
+    font-size: clamp(2.5rem, 6vw, 4.375rem);
+    font-family: var(--font-secondary--family);
   }
+
   .hero__description-wrapper {
     max-width: 550px;
   }
+
   .hero__description {
-    line-height: 29px;
-    font-size: 24px;
-    font-family: var(--font-secondary--family) !important;
+    line-height: 1.45;
+    font-size: clamp(1.05rem, 2vw, 1.5rem);
+    font-family: var(--font-secondary--family);
+  }
+
+  @media screen and (max-width: 749px) {
+    .hero {
+      min-height: 72svh;
+      background-position: center;
+    }
+
+    .hero__content {
+      gap: 18px;
+      padding-block: 48px;
+    }
+
+    .hero__eyebrow {
+      letter-spacing: 3px;
+    }
   }
 {% endstylesheet %}
+
 {% schema %}
 {
   "name": "Hero",
@@ -90,12 +130,34 @@
     {
       "type": "image_picker",
       "id": "background_image",
-      "label": "Background Image"
+      "label": "Background image"
+    },
+    {
+      "type": "select",
+      "id": "background_position",
+      "label": "Background position",
+      "options": [
+        { "value": "right", "label": "Right" },
+        { "value": "center", "label": "Center" },
+        { "value": "left", "label": "Left" }
+      ],
+      "default": "right"
+    },
+    {
+      "type": "range",
+      "id": "overlay_opacity",
+      "label": "Light overlay",
+      "info": "Raises text readability over busy photos.",
+      "min": 0,
+      "max": 80,
+      "step": 5,
+      "unit": "%",
+      "default": 15
     },
     {
       "type": "text",
       "id": "eyebrow",
-      "label": "Elevate your beauty routine",
+      "label": "Eyebrow",
       "default": "Welcome to our store"
     },
     {
@@ -105,17 +167,32 @@
       "default": "Radiant Confidence With Our Exclusive Beauty Collection"
     },
     {
-      "type": "text",
+      "type": "textarea",
       "id": "description",
       "label": "Description",
-      "default": "ndulge in the luxury of self-care with our curated selection of premium beauty and cosmetic products "
+      "default": "Indulge in the luxury of self-care with our curated selection of premium beauty and cosmetic products."
+    },
+    {
+      "type": "text",
+      "id": "button_label",
+      "label": "Button label",
+      "default": "SHOP NOW"
+    },
+    {
+      "type": "url",
+      "id": "button_url",
+      "label": "Button link",
+      "info": "Leave blank to link to all products."
     }
   ],
   "presets": [
     {
       "name": "Hero",
-      "category": "Demo"
+      "category": "Homepage"
     }
-  ]
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
 }
 {% endschema %}

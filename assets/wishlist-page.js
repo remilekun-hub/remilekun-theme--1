@@ -15,6 +15,14 @@ class WishlistPage {
     document.addEventListener("wishlist:change", () => {
       this.render();
     });
+
+    this.element.addEventListener("click", (event) => {
+      const removeButton = event.target.closest("[data-remove-wishlist]");
+
+      if (removeButton) {
+        wishlist.remove(removeButton.dataset.removeWishlist);
+      }
+    });
   }
 
   async getProduct(handle) {
@@ -33,7 +41,9 @@ class WishlistPage {
   async render() {
     const items = wishlist.getItems();
 
-    this.count.textContent = `${items.length} items`;
+    if (this.count) {
+      this.count.textContent = items.length === 1 ? "1 item" : `${items.length} items`;
+    }
 
     if (items.length === 0) {
       this.grid.innerHTML = "";

@@ -18,6 +18,7 @@
   - assets/collection.js
 {% endcomment %}
 
+{{ 'product-card.css' | asset_url | stylesheet_tag }}
 {{ 'collection.css' | asset_url | stylesheet_tag }}
 
 <script src="{{ 'collection.js' | asset_url }}" defer></script>

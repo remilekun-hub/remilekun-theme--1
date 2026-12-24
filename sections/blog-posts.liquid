@@ -1,0 +1,313 @@
+{%- liquid
+  assign selected_blog = section.settings.blog
+  if selected_blog == blank
+    assign selected_blog = blogs.news
+  endif
+-%}
+
+<section class="blog-posts">
+  <div class="blog-posts__inner">
+    <div class="blog-posts__header">
+      {%- if section.settings.eyebrow != blank -%}
+        <p class="blog-posts__eyebrow">{{ section.settings.eyebrow }}</p>
+      {%- endif -%}
+      {%- if section.settings.heading != blank -%}
+        <h2 class="blog-posts__heading">{{ section.settings.heading }}</h2>
+      {%- endif -%}
+    </div>
+
+    {%- if selected_blog != blank and selected_blog.articles.size > 0 -%}
+      <ul class="blog-posts__grid">
+        {%- for article in selected_blog.articles limit: section.settings.posts_to_show -%}
+          <li>
+            <article class="blog-card">
+              <a class="blog-card__media-link" href="{{ article.url }}" tabindex="-1" aria-hidden="true">
+                <span class="blog-card__media">
+                  {%- if article.image != blank -%}
+                    {{
+                      article.image
+                      | image_url: width: 800
+                      | image_tag:
+                        class: 'blog-card__image',
+                        widths: '400, 600, 800',
+                        sizes: '(max-width: 749px) 100vw, 33vw',
+                        loading: 'lazy',
+                        alt: article.image.alt
+                    }}
+                  {%- endif -%}
+                  <span class="blog-card__date">
+                    <span class="blog-card__date-day">{{ article.published_at | date: '%d' }}</span>
+                    <span class="blog-card__date-month">{{ article.published_at | date: '%b' }}</span>
+                  </span>
+                </span>
+              </a>
+
+              <div class="blog-card__content">
+                <p class="blog-card__meta">
+                  {%- if article.tags.size > 0 -%}
+                    <span>{{ article.tags.first }}</span>
+                    <span aria-hidden="true">&middot;</span>
+                  {%- endif -%}
+                  <time datetime="{{ article.published_at | date: '%Y-%m-%d' }}">
+                    {{ article.published_at | date: '%B %d, %Y' }}
+                  </time>
+                </p>
+                <h3 class="blog-card__title">
+                  <a href="{{ article.url }}">{{ article.title }}</a>
+                </h3>
+                <p class="blog-card__excerpt">
+                  {%- if article.excerpt != blank -%}
+                    {{ article.excerpt | strip_html | truncatewords: 18 }}
+                  {%- else -%}
+                    {{ article.content | strip_html | truncatewords: 18 }}
+                  {%- endif -%}
+                </p>
+                <a class="blog-card__read-more" href="{{ article.url }}">
+                  Read more
+                  <span class="blog-card__visually-hidden">about {{ article.title }}</span>
+                </a>
+              </div>
+            </article>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      <p class="blog-posts__empty">
+        Publish your first blog post, then pick the blog in this section's settings.
+      </p>
+    {%- endif -%}
+  </div>
+</section>
+
+{% stylesheet %}
+  .blog-posts__inner {
+    max-width: var(--page-width, 90rem);
+    margin-inline: auto;
+    padding: 72px var(--page-margin, 20px);
+  }
+
+  .blog-posts__header {
+    margin-bottom: 40px;
+    text-align: center;
+  }
+
+  .blog-posts__eyebrow {
+    margin: 0 0 10px;
+    color: var(--color-indianred-100);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+  }
+
+  .blog-posts__heading {
+    margin: 0;
+    font-family: var(--font-secondary--family);
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  .blog-posts__grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 24px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .blog-card__media {
+    position: relative;
+    display: block;
+    overflow: hidden;
+    aspect-ratio: 4 / 3;
+    border-radius: 10px;
+    background: linear-gradient(150deg, var(--color-linen), var(--color-peachpuff-100));
+  }
+
+  .blog-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.5s ease;
+  }
+
+  .blog-card:hover .blog-card__image {
+    transform: scale(1.05);
+  }
+
+  .blog-card__date {
+    position: absolute;
+    left: 16px;
+    bottom: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 54px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    background: #ffffff;
+    color: var(--color-darkslategray-200);
+    line-height: 1.15;
+    box-shadow: 0 8px 24px rgba(34, 34, 34, 0.12);
+  }
+
+  .blog-card__date-day {
+    font-family: var(--font-secondary--family);
+    font-size: 22px;
+    font-weight: 600;
+  }
+
+  .blog-card__date-month {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--color-indianred-100);
+  }
+
+  .blog-card__content {
+    padding-top: 20px;
+  }
+
+  .blog-card__meta {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 10px;
+    color: var(--color-gray-100);
+    font-size: 12px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .blog-card__title {
+    margin: 0 0 10px;
+    font-family: var(--font-secondary--family);
+    font-size: 24px;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .blog-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .blog-card__title a:hover {
+    color: var(--color-indianred-100);
+  }
+
+  .blog-card__excerpt {
+    margin: 0 0 16px;
+    color: var(--color-darkslategray-100);
+    font-size: 14px;
+    line-height: 1.7;
+  }
+
+  .blog-card__read-more {
+    color: var(--color-darkslategray-200);
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    text-decoration: underline;
+    text-underline-offset: 5px;
+  }
+
+  .blog-card__read-more:hover {
+    color: var(--color-indianred-100);
+  }
+
+  .blog-card a:focus-visible {
+    outline: 2px solid var(--color-indianred-100);
+    outline-offset: 4px;
+  }
+
+  .blog-card__visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .blog-posts__empty {
+    padding: 48px 20px;
+    border: 1px dashed var(--color-lightgray);
+    border-radius: 12px;
+    color: var(--color-gray-100);
+    text-align: center;
+  }
+
+  @media screen and (max-width: 990px) {
+    .blog-posts__grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media screen and (max-width: 749px) {
+    .blog-posts__inner {
+      padding-block: 52px;
+    }
+
+    .blog-posts__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .blog-card__image {
+      transition: none;
+    }
+
+    .blog-card:hover .blog-card__image {
+      transform: none;
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "Blog posts",
+  "settings": [
+    {
+      "type": "text",
+      "id": "eyebrow",
+      "label": "Eyebrow",
+      "default": "From the journal"
+    },
+    {
+      "type": "text",
+      "id": "heading",
+      "label": "Heading",
+      "default": "Beauty notes & routines"
+    },
+    {
+      "type": "blog",
+      "id": "blog",
+      "label": "Blog",
+      "info": "Leave blank to use the News blog."
+    },
+    {
+      "type": "range",
+      "id": "posts_to_show",
+      "label": "Posts to show",
+      "min": 3,
+      "max": 6,
+      "step": 1,
+      "default": 3
+    }
+  ],
+  "presets": [
+    {
+      "name": "Blog posts",
+      "category": "Homepage"
+    }
+  ],
+  "disabled_on": {
+    "groups": ["header", "footer"]
+  }
+}
+{% endschema %}

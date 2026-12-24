@@ -8,17 +8,17 @@
  * ------------------------------------------------------------
  */
 {
-	"type": "footer",
-	"name": "t:general.footer",
-	"sections": {
-		"footer": {
-			"type": "footer",
-			"settings": {
-				"menu": "",
-				"show_payment_icons": true
-			}
-		},
-    
-	},
-	"order": ["footer"]
+  "type": "footer",
+  "name": "t:general.footer",
+  "sections": {
+    "footer": {
+      "type": "footer",
+      "settings": {
+        "information_menu": "footer",
+        "quick_links_menu": "main-menu",
+        "show_payment_icons": true
+      }
+    }
+  },
+  "order": ["footer"]
 }
